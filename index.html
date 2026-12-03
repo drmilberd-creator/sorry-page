@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tap For A Surprise 💕</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    :root {
+      --bg1: #2b0938;
+      --bg2: #68185a;
+      --bg3: #c92a6d;
+      --accent: #ff4d8d;
+      --accent-soft: rgba(255, 77, 141, 0.35);
+      --pill-bg: rgba(255, 255, 255, 0.16);
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, var(--bg1), var(--bg2), var(--bg3));
+      color: #ffffff;
+      padding: 20px;
+      overflow: hidden;
+      position: relative;
+      transition: background 0.7s ease;
+    }
+
+    /* Many background hearts */
+    .hearts-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .bg-heart {
+      position: absolute;
+      bottom: -50px;
+      animation: riseHeart linear forwards;
+      user-select: none;
+      will-change: transform, opacity;
+    }
+
+    @keyframes riseHeart {
+      0% {
+        transform: translateY(0) translateX(0) scale(0.75) rotate(-8deg);
+        opacity: 0;
+      }
+      15% {
+        opacity: 0.9;
+      }
+      50% {
+        transform: translateY(-58vh) translateX(14px) scale(1.05) rotate(8deg);
+      }
+      85% {
+        opacity: 0.9;
+      }
+      100% {
+        transform: translateY(-118vh) translateX(-12px) scale(1.25) rotate(-6deg);
+        opacity: 0;
+      }
+    }
+
+    .card {
+      width: 100%;
+      max-width: 465px;
+      background: rgba(18, 10, 28, 0.48);
+      backdrop-filter: blur(15px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 28px;
+      padding: 30px 24px;
+      text-align: center;
+      box-shadow: 0 24px 65px rgba(0, 0, 0, 0.42);
+      position: relative;
+      z-index: 2;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .chip {
+      font-size: 12px;
+      font-weight: 600;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: var(--pill-bg);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .color-tag {
+      font-size: 11.5px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff0f6;
+      transition: all 0.4s ease;
+    }
+
+    .hero-emoji {
+      font-size: 62px;
+      margin: 6px 0 12px;
+      display: inline-block;
+      animation: popEmoji 0.45s ease;
+    }
+
+    @keyframes popEmoji {
+      0% {
+        transform: scale(0.6) rotate(-10deg);
+        opacity: 0.3;
+      }
+      70% {
+        transform: scale(1.14) rotate(6deg);
+      }
+      100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+      }
+    }
+
+    h1 {
+      font-size: 24px;
+      line-height: 1.3;
+      margin-bottom: 12px;
+    }
+
+    .message-box {
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 20px;
+      padding: 16px 14px;
+      min-height: 120px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .main-line {
+      font-size: 17px;
+      line-height: 1.58;
+      color: #ffffff;
+      animation: textIn 0.35s ease;
+    }
+
+    .bonus-line {
+      font-size: 13.5px;
+      line-height: 1.45;
+      color: #ffe3ec;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 6px 12px;
+      border-radius: 12px;
+      display: none;
+      animation: textIn 0.3s ease;
+    }
+
+    @keyframes textIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .dots {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      margin-bottom: 18px;
+      flex-wrap: wrap;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.28);
+      transition: all 0.3s ease;
+    }
+
+    .dot.active {
+      width: 22px;
+      border-radius: 999px;
+      background: #ffffff;
+    }
+
+    .actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    button {
+      border: none;
+      border-radius: 999px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease, background 0.25s ease;
+    }
+
+    #nextBtn {
+      padding: 13px 22px;
+      font-size: 15.5px;
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 10px 24px var(--accent-soft);
+    }
+
+    #nextBtn:hover {
+      transform: translateY(-2px) scale(1.02);
+    }
+
+    #bonusBtn {
+      padding: 9px 16px;
+      font-size: 13px;
+      background: rgba(255, 255, 255, 0.15);
+      color: #fff5f8;
+    }
+
+    #bonusBtn:hover {
+      background: rgba(255, 255, 255, 0.24);
+    }
+
+    .final-box {
+      display: none;
+      margin-top: 6px;
+      animation: textIn 0.4s ease;
+    }
+
+    .final-q {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 8px;
+      color: #fff0f6;
+    }
+
+    .final-hint {
+      font-size: 13.5px;
+      color: #ffd9e6;
+      margin-bottom: 16px;
+      min-height: 22px;
+    }
+
+    .choice-zone {
+      position: relative;
+      min-height: 110px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    #yesLoveBtn {
+      padding: 12px 24px;
+      font-size: 15.5px;
+      background: #ff2e79;
+      color: #ffffff;
+      box-shadow: 0 10px 26px rgba(255, 46, 121, 0.5);
+      z-index: 2;
+    }
+
+    #yesLoveBtn:hover {
+      transform: scale(1.06);
+    }
+
+    #noLoveBtn {
+      padding: 11px 18px;
+      font-size: 14.5px;
+      background: rgba(255, 255, 255, 0.92);
+      color: #2b0938;
+    }
+
+    .kiss-box {
+      display: none;
+      margin-top: 8px;
+      padding: 20px 16px;
+      border-radius: 22px;
+      background: rgba(255, 255, 255, 0.15);
+      border: 1px solid rgba(255, 255, 255, 0.32);
+      animation: textIn 0.45s ease;
+    }
+
+    .kiss-hero {
+      font-size: 72px;
+      line-height: 1.1;
+      margin-bottom: 10px;
+      display: inline-block;
+      animation: kissZoom 0.85s cubic-bezier(0.22, 1.35, 0.36, 1) forwards, kissBeat 1.5s ease-in-out 0.85s infinite;
+    }
+
+    @keyframes kissZoom {
+      0% {
+        transform: scale(0.2) rotate(-20deg);
+        opacity: 0;
+      }
+      75% {
+        transform: scale(1.22) rotate(8deg);
+        opacity: 1;
+      }
+      100% {
+        transform: scale(1) rotate(0deg);
+        opacity: 1;
+      }
+    }
+
+    @keyframes kissBeat {
+      0%, 100% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.13);
+      }
+    }
+
+    .kiss-box h2 {
+      font-size: 23px;
+      margin-bottom: 8px;
+    }
+
+    .kiss-box p {
+      font-size: 15px;
+      line-height: 1.55;
+      color: #ffe8f0;
+    }
+  </style>
+</head>
+<body>
+  <div class="hearts-bg" id="heartsBg"></div>
+
+  <div class="card">
+    <div class="top-bar">
+      <span class="chip" id="stepChip">Click 1</span>
+      <span class="color-tag" id="colorTag">Heart Theme: Rose Pink</span>
+    </div>
+
+    <div class="hero-emoji" id="heroEmoji">🥺</div>
+    <h1 id="mainTitle">Hey... Ek Choti Si Baat!</h1>
+
+    <div class="message-box">
+      <p class="main-line" id="mainLine"></p>
+      <p class="bonus-line" id="bonusLine"></p>
+    </div>
+
+    <div class="dots" id="dotsWrap"></div>
+
+    <div class="actions" id="actionsWrap">
+      <button id="nextBtn">Agli Baat Ke Liye Click Karo 👉</button>
+      <button id="bonusBtn">Ek Extra Cute Line Dikhao ✨</button>
+    </div>
+
+    <div class="final-box" id="finalBox">
+      <p class="final-q" id="finalQuestion">You love me na? 🥺💕</p>
+      <p class="final-hint" id="finalHint">Sach batao... ab dil maan gaya?</p>
+      <div class="choice-zone" id="choiceZone">
+        <button id="yesLoveBtn">Haan, Love You! 😘💖</button>
+        <button id="noLoveBtn">Bilkul Nahi 🙄</button>
+      </div>
+    </div>
+
+    <div class="kiss-box" id="kissBox">
+      <div class="kiss-hero">😘💋</div>
+      <h2 id="kissHeading">Muahhh! Dil Jeet Liya! 💋🥰</h2>
+      <p id="kissDesc">
+        Ab narazgi khatam! Bas ek pyaari si smile do aur khush raho. ❤️✨
+      </p>
+    </div>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+    const toName = params.get("to") ? params.get("to").trim() : "";
+    const customEnd = params.get("end") ? params.get("end").trim() : "";
+
+    const nameText = toName ? ` ${toName}` : "";
+
+    // Each click changes message, question/prompt, and heart colors!
+    const cardsData = [
+      {
+        emoji: "🥺",
+        title: `Sorry${nameText}... Dil Se`,
+        line: `Pehle toh sorry${nameText}—sach mein bohut bura laga ke main ne tumhara mood off kiya.`,
+        bonus: "Kaash ghalti ka 'Undo' button hota! 😅",
+        btn: "Agli Baat Ke Liye Click Karo 👉",
+        themeName: "Rose Pink",
+        bg1: "#2b0938",
+        bg2: "#68185a",
+        bg3: "#c92a6d",
+        accent: "#ff4d8d",
+        hearts: ["🩷", "💖", "💕", "💗"]
+      },
+      {
+        emoji: "🔋",
+        title: "Chota Sa Sawal #1",
+        line: "Gussa abhi full 100% charge hai ya thora low battery pe aa gaya hai?",
+        bonus: "Agar low battery hai toh charger ki zaroorat nahi, bas ek smile kaafi hai 😉",
+        btn: "Sawal #2 Kholein 👉",
+        themeName: "Sunset Gold",
+        bg1: "#2e1114",
+        bg2: "#7c2d12",
+        bg3: "#ea580c",
+        accent: "#fb923c",
+        hearts: ["🧡", "💛", "❤️", "✨"]
+      },
+      {
+        emoji: "🍫",
+        title: "Deal Wala Sawal #2",
+        line: "Agar abhi ek sweet chocolate aur achi si baat ka offer aaye toh manoge?",
+        bonus: "Extra chocolate ka waada bhi pakka samjho 🍫",
+        btn: "Aage Chalein 👉",
+        themeName: "Mint & Emerald",
+        bg1: "#072622",
+        bg2: "#0f5c4d",
+        bg3: "#10b981",
+        accent: "#34d399",
+        hearts: ["💚", "🩵", "🤍", "✨"]
+      },
+      {
+        emoji: "🙈",
+        title: "Thori Si Sachai",
+        line: "Jab tum naraz hote ho toh sab kuch thora ajeeb aur adhoora sa lagta hai.",
+        bonus: "Tumhari khushi ke bina maza nahi aata yaar 🥺",
+        btn: "Ek Aur Click Karo 👉",
+        themeName: "Ocean Sky",
+        bg1: "#091e3a",
+        bg2: "#164e87",
+        bg3: "#0ea5e9",
+        accent: "#38bdf8",
+        hearts: ["🩵", "💙", "🤍", "💫"]
+      },
+      {
+        emoji: "🌸",
+        title: "Chota Sa Sawal #3",
+        line: "Kya ab ek choti si smile ke saath purani baat ko bye bol sakte hain?",
+        bonus: "Smile karte hue bohut achhe lagte ho 😊",
+        btn: "Aakhri Baat Ke Liye Click Karo 👉",
+        themeName: "Royal Lavender",
+        bg1: "#1e1035",
+        bg2: "#4c1d95",
+        bg3: "#9333ea",
+        accent: "#c084fc",
+        hearts: ["💜", "🩷", "💖", "✨"]
+      },
+      {
+        emoji: "💌",
+        title: "Ready For The Final One?",
+        line: "Ab bas aakhri sawal aane wala hai—dil sambhal kar agla click karo!",
+        bonus: "Aakhir mein ek special kiss surprise bhi hai 😘",
+        btn: "Aakhri Sawal Open Karo 💖",
+        themeName: "Crimson Love",
+        bg1: "#330516",
+        bg2: "#881337",
+        bg3: "#e11d48",
+        accent: "#fb7185",
+        hearts: ["❤️", "❣️", "💘", "💋"]
+      }
+    ];
+
+    const stepChipEl = document.getElementById("stepChip");
+    const colorTagEl = document.getElementById("colorTag");
+    const heroEmojiEl = document.getElementById("heroEmoji");
+    const mainTitleEl = document.getElementById("mainTitle");
+    const mainLineEl = document.getElementById("mainLine");
+    const bonusLineEl = document.getElementById("bonusLine");
+    const dotsWrapEl = document.getElementById("dotsWrap");
+    const actionsWrapEl = document.getElementById("actionsWrap");
+    const nextBtn = document.getElementById("nextBtn");
+    const bonusBtn = document.getElementById("bonusBtn");
+    const finalBoxEl = document.getElementById("finalBox");
+    const finalQuestionEl = document.getElementById("finalQuestion");
+    const finalHintEl = document.getElementById("finalHint");
+    const choiceZoneEl = document.getElementById("choiceZone");
+    const yesLoveBtn = document.getElementById("yesLoveBtn");
+    const noLoveBtn = document.getElementById("noLoveBtn");
+    const kissBoxEl = document.getElementById("kissBox");
+    const kissHeadingEl = document.getElementById("kissHeading");
+    const kissDescEl = document.getElementById("kissDesc");
+    const heartsBgEl = document.getElementById("heartsBg");
+
+    let currentIdx = 0;
+    let activeHeartPool = cardsData[0].hearts;
+    let bgHeartTimer = null;
+
+    finalQuestionEl.textContent = `You love me na${nameText}? 🥺💕`;
+    kissHeadingEl.textContent = `Muahhh${nameText}! Dil Jeet Liya! 💋🥰`;
+    if (customEnd) {
+      kissDescEl.textContent = customEnd;
+    }
+
+    // Build step dots
+    cardsData.forEach((_, idx) => {
+      const d = document.createElement("span");
+      d.className = "dot" + (idx === 0 ? " active" : "");
+      dotsWrapEl.appendChild(d);
+    });
+
+    function updateDots(idx) {
+      const allDots = dotsWrapEl.querySelectorAll(".dot");
+      allDots.forEach((dot, i) => {
+        dot.classList.toggle("active", i === idx);
+      });
+    }
+
+    function applyHeartTheme(theme) {
+      document.documentElement.style.setProperty("--bg1", theme.bg1);
+      document.documentElement.style.setProperty("--bg2", theme.bg2);
+      document.documentElement.style.setProperty("--bg3", theme.bg3);
+      document.documentElement.style.setProperty("--accent", theme.accent);
+      activeHeartPool = theme.hearts;
+      colorTagEl.textContent = `Heart Theme: ${theme.themeName}`;
+
+      // Immediately refresh some hearts with the new color set
+      for (let i = 0; i < 10; i++) {
+        setTimeout(() => spawnBgHeart(false), i * 60);
+      }
+    }
+
+    function spawnBgHeart(kissShower = false) {
+      const kissEmojis = ["😘", "💋", "😚", "🥰"];
+      const pool = kissShower ? kissEmojis : activeHeartPool;
+      const char = pool[Math.floor(Math.random() * pool.length)];
+
+      const h = document.createElement("div");
+      h.className = "bg-heart";
+      h.textContent = char;
+
+      const left = Math.random() * 95;
+      const size = kissShower ? 24 + Math.random() * 24 : 18 + Math.random() * 22;
+      const duration = kissShower ? 2.4 + Math.random() * 1.4 : 3.6 + Math.random() * 2.4;
+
+      h.style.left = `${left}%`;
+      h.style.fontSize = `${size}px`;
+      h.style.animationDuration = `${duration}s`;
+
+      heartsBgEl.appendChild(h);
+
+      setTimeout(() => {
+        h.remove();
+      }, duration * 1000 + 250);
+    }
+
+    function startBackgroundHearts(fast = false) {
+      if (bgHeartTimer) clearInterval(bgHeartTimer);
+      const burstCount = fast ? 26 : 16;
+      for (let i = 0; i < burstCount; i++) {
+        setTimeout(() => spawnBgHeart(false), i * (fast ? 65 : 110));
+      }
+      bgHeartTimer = setInterval(() => {
+        spawnBgHeart(false);
+      }, fast ? 210 : 420);
+    }
+
+    function loadCard(idx) {
+      const data = cardsData[idx];
+      stepChipEl.textContent = `Click ${idx + 1} / ${cardsData.length}`;
+      applyHeartTheme(data);
+
+      heroEmojiEl.style.animation = "none";
+      mainLineEl.style.animation = "none";
+      void heroEmojiEl.offsetWidth;
+
+      heroEmojiEl.textContent = data.emoji;
+      mainTitleEl.textContent = data.title;
+      mainLineEl.textContent = data.line;
+      bonusLineEl.textContent = data.bonus;
+      bonusLineEl.style.display = "none";
+      nextBtn.textContent = data.btn;
+
+      heroEmojiEl.style.animation = "popEmoji 0.45s ease";
+      mainLineEl.style.animation = "textIn 0.35s ease";
+      updateDots(idx);
+    }
+
+    function showFinalQuestion() {
+      actionsWrapEl.style.display = "none";
+      dotsWrapEl.style.display = "none";
+      mainLineEl.style.display = "none";
+      bonusLineEl.style.display = "none";
+      document.querySelector(".message-box").style.display = "none";
+
+      stepChipEl.textContent = "Final Question 💌";
+      colorTagEl.textContent = "Heart Theme: Love Mode";
+      activeHeartPool = ["❤️", "💖", "💕", "💘", "💋", "😘"];
+
+      heroEmojiEl.textContent = "💘";
+      mainTitleEl.textContent = "Aakhri Sawaal...";
+      finalBoxEl.style.display = "block";
+      startBackgroundHearts(false);
+    }
+
+    nextBtn.addEventListener("click", () => {
+      currentIdx++;
+      if (currentIdx < cardsData.length) {
+        loadCard(currentIdx);
+      } else {
+        showFinalQuestion();
+      }
+    });
+
+    bonusBtn.addEventListener("click", () => {
+      bonusLineEl.style.display = "block";
+      bonusLineEl.style.animation = "none";
+      void bonusLineEl.offsetWidth;
+      bonusLineEl.style.animation = "textIn 0.3s ease";
+      spawnBgHeart(false);
+    });
+
+    const noJokes = [
+      "Aray button bhaag raha hai, pakar kar dikhao 😂",
+      "Dil se sach bolo—'Haan' hi likha aayega 💕",
+      "Ek click 'Haan' pe aur kiss dekho 😘",
+      "Itna nakhra? Chalo 'Haan' daba hi do 😄"
+    ];
+    let noTries = 0;
+
+    function dodgeNo() {
+      const box = choiceZoneEl.getBoundingClientRect();
+      const btn = noLoveBtn.getBoundingClientRect();
+      const maxX = Math.max(0, (box.width - btn.width) / 2);
+      const maxY = Math.max(0, (box.height - btn.height) / 2);
+
+      const x = (Math.random() * 2 - 1) * maxX;
+      const y = (Math.random() * 2 - 1) * maxY;
+
+      noLoveBtn.style.transform = `translate(${x}px, ${y}px)`;
+      finalHintEl.textContent = noJokes[noTries % noJokes.length];
+      noTries++;
+    }
+
+    noLoveBtn.addEventListener("mouseenter", dodgeNo);
+    noLoveBtn.addEventListener("click", (e) => {
+      e.preventDefault();
+      dodgeNo();
+    });
+
+    yesLoveBtn.addEventListener("click", () => {
+      finalBoxEl.style.display = "none";
+      heroEmojiEl.style.display = "none";
+      mainTitleEl.style.display = "none";
+      stepChipEl.textContent = "Kiss Unlocked! 💋";
+      kissBoxEl.style.display = "block";
+
+      startBackgroundHearts(true);
+      for (let i = 0; i < 10; i++) {
+        setTimeout(() => spawnBgHeart(true), i * 110);
+      }
+    });
+
+    // Init
+    loadCard(0);
+    startBackgroundHearts(false);
+  </script>
+</body>
+</html>
